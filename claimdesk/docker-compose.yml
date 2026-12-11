@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: claimdesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD:?set it in .env}
+      APP_PASSWORD: ${APP_PASSWORD:?set it in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./docker/create-roles.sh:/docker-entrypoint-initdb.d/create-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d claimdesk"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      CLAIMDESK_ENVIRONMENT: ${CLAIMDESK_ENVIRONMENT:-dev}
+      CLAIMDESK_JWT_SECRET: ${CLAIMDESK_JWT_SECRET:?set it in .env}
+      CLAIMDESK_DEMO_PASSWORD: ${CLAIMDESK_DEMO_PASSWORD:?set it in .env}
+      CLAIMDESK_DATABASE_URL: postgresql+psycopg://claim_api:${APP_PASSWORD}@db:5432/claimdesk
+      CLAIMDESK_MIGRATION_URL: postgresql+psycopg://claim_owner:${MIGRATOR_PASSWORD}@db:5432/claimdesk
+      CLAIMDESK_RECEIPTS_DIR: /app/receipts
+    volumes:
+      - receipts:/app/receipts
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  dbdata:
+  receipts:

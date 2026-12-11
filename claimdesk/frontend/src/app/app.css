@@ -1,0 +1,200 @@
+.shell {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  min-height: 100vh;
+}
+
+aside {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: 100vh;
+  padding: 20px 14px;
+  background: var(--side);
+  color: var(--side-text);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  color: white;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--side-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tab svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tab:hover {
+  background: var(--side-hover);
+  color: white;
+}
+
+.tab.active {
+  background: var(--accent);
+  color: white;
+}
+
+.me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 12px 10px;
+  border-top: 1px solid var(--side-hover);
+}
+
+.me strong,
+.me small {
+  display: block;
+}
+
+.me strong {
+  color: white;
+  font-size: 14px;
+}
+
+.me small {
+  font-size: 12px;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f5b84b;
+  color: var(--side);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgb(255 255 255 / 85%);
+}
+
+.hello {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.mobile-brand {
+  display: none;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.log-out {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.log-out:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* phone and small tablet: the menu becomes a bar at the bottom */
+@media (max-width: 900px) {
+  .shell {
+    display: block;
+    padding-bottom: 72px;
+  }
+
+  aside {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    height: auto;
+    padding: 6px;
+  }
+
+  aside .brand,
+  .me,
+  .hello {
+    display: none;
+  }
+
+  nav {
+    flex-direction: row;
+  }
+
+  .tab {
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 6px 2px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .mobile-brand {
+    display: flex;
+    padding: 0;
+    color: var(--ink);
+    font-size: 17px;
+  }
+
+  header {
+    padding: 0 14px;
+  }
+}

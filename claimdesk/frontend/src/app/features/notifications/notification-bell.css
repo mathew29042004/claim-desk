@@ -1,0 +1,74 @@
+button {
+  --mat-icon-button-icon-color: var(--ink);
+  --mat-icon-button-state-layer-color: var(--accent);
+}
+
+.bell {
+  --mat-badge-background-color: var(--error);
+  --mat-badge-text-color: white;
+  display: block;
+  height: 24px;
+}
+
+.panel {
+  width: 340px;
+  max-width: 100%;
+  max-height: 60vh;
+  padding: 8px 16px;
+  overflow-y: auto;
+}
+
+.panel strong {
+  display: block;
+  padding: 6px 0;
+  font-size: 15px;
+}
+
+ul {
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  position: relative;
+  padding: 10px 0 10px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+li:last-child {
+  border-bottom: 0;
+}
+
+li small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* a dot in front of unread ones */
+.unread::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.unread {
+  font-weight: 600;
+}
+
+.hidden-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

@@ -1,0 +1,142 @@
+<main class="page">
+  <div class="page-title">
+    <div>
+      <span class="eyebrow">Finance</span>
+      <h1>Payments and budgets</h1>
+      <p>Pay approved claims and see how much of each budget is used.</p>
+    </div>
+  </div>
+
+  <section class="panel-box table-box" aria-label="Ready to pay">
+    <div class="box-title">
+      <h2>Ready to pay</h2>
+      <div class="tools">
+        @if (toPayState() === 'success' && toPay().length > 0) {
+          <span class="small">{{ toPay().length }} claim(s) · {{ toPayTotal() | rupees }}</span>
+        }
+        <app-search-box (changed)="setSearch($event)" />
+      </div>
+    </div>
+    @if (toPayState() === 'success' && toPay().length > 0) {
+      <table mat-table [dataSource]="toPay()" aria-label="Ready to pay">
+        <ng-container matColumnDef="employee">
+          <th mat-header-cell *matHeaderCellDef>Employee</th>
+          <td mat-cell data-label="Employee" *matCellDef="let row">
+            {{ row.employee_name }}
+            <div class="small">{{ row.department }}</div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>Claim</th>
+          <td mat-cell data-label="Claim" *matCellDef="let row">
+            <a class="text-link" [routerLink]="['/claims', row.id]">{{ row.title }}</a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef>Total</th>
+          <td mat-cell data-label="Total" *matCellDef="let row">
+            <strong>{{ row.total | rupees }}</strong>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell data-label="Action" *matCellDef="let row">
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="paying() === row.id"
+              (click)="pay(row)"
+            >
+              Mark paid
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="claimColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: claimColumns"></tr>
+      </table>
+    }
+    <app-list-state
+      [state]="toPayState()"
+      [empty]="toPay().length === 0"
+      emptyText="No approved claims to pay"
+      (retry)="loadToPay()"
+    />
+  </section>
+
+  <section aria-label="Budgets">
+    <div class="budget-title">
+      <h2>Budgets</h2>
+      <mat-form-field appearance="outline" class="month" subscriptSizing="dynamic">
+        <mat-label>Month</mat-label>
+        <input
+          matInput
+          type="month"
+          [value]="month()"
+          (change)="setMonth($any($event.target).value)"
+        />
+      </mat-form-field>
+    </div>
+    @if (budgetState() === 'success') {
+      <div class="budgets">
+        @for (budget of budgets(); track budget.department) {
+          <div class="panel-box budget" [attr.data-dept]="budget.department">
+            <span class="dept">{{ budget.department }}</span>
+            <span class="small">Left this month</span>
+            <strong class="left">{{ budget.remaining | rupees }}</strong>
+            <progress
+              [value]="budget.used"
+              [max]="budget.amount"
+              [attr.aria-label]="budget.department + ' budget used, ' + usedPercent(budget) + '%'"
+            ></progress>
+            <span class="small">
+              <span class="used">{{ budget.used | rupees }}</span> used of
+              {{ budget.amount | rupees }}
+            </span>
+          </div>
+        }
+      </div>
+    }
+    <div class="panel-box" [hidden]="budgetState() === 'success' && budgets().length > 0">
+      <app-list-state
+        [state]="budgetState()"
+        [empty]="budgets().length === 0"
+        emptyText="No departments yet"
+        (retry)="loadBudgets()"
+      />
+    </div>
+  </section>
+
+  <section class="panel-box table-box" aria-label="Recently paid">
+    <div class="box-title"><h2>Recently paid</h2></div>
+    @if (paidState() === 'success' && paid().length > 0) {
+      <table mat-table [dataSource]="paid()" aria-label="Recently paid">
+        <ng-container matColumnDef="employee">
+          <th mat-header-cell *matHeaderCellDef>Employee</th>
+          <td mat-cell data-label="Employee" *matCellDef="let row">{{ row.employee_name }}</td>
+        </ng-container>
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>Claim</th>
+          <td mat-cell data-label="Claim" *matCellDef="let row">{{ row.title }}</td>
+        </ng-container>
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef>Total</th>
+          <td mat-cell data-label="Total" *matCellDef="let row">{{ row.total | rupees }}</td>
+        </ng-container>
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Created</th>
+          <td mat-cell data-label="Created" *matCellDef="let row">
+            {{ row.created_at | date: 'd MMM y' }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="paidColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: paidColumns"></tr>
+      </table>
+    }
+    <app-list-state
+      [state]="paidState()"
+      [empty]="paid().length === 0"
+      emptyText="Nothing paid yet"
+      (retry)="loadPaid()"
+    />
+  </section>
+</main>

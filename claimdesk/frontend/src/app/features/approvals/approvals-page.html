@@ -1,0 +1,79 @@
+<main class="page">
+  <div class="page-title">
+    <div>
+      @if (queue() === 'team') {
+        <span class="eyebrow">Manager</span>
+        <h1>Team approvals</h1>
+        <p>Claims from your team waiting for you.</p>
+      } @else {
+        <span class="eyebrow">Finance</span>
+        <h1>Finance approvals</h1>
+        <p>Claims above ₹25,000 that a manager has approved.</p>
+      }
+    </div>
+    <div class="tools">
+      @if (store.state() === 'success') {
+        <span class="count">{{ store.claims().length }} waiting</span>
+      }
+      <app-search-box (changed)="store.setSearch($event)" />
+    </div>
+  </div>
+
+  <div class="panel-box table-box">
+    @if (store.state() === 'success' && store.claims().length > 0) {
+      <table mat-table [dataSource]="store.claims()" aria-label="Waiting claims">
+        <ng-container matColumnDef="employee">
+          <th mat-header-cell *matHeaderCellDef>Employee</th>
+          <td mat-cell data-label="Employee" *matCellDef="let row">
+            <div class="person">
+              <span class="avatar" aria-hidden="true">{{ row.employee_name.charAt(0) }}</span>
+              <div>
+                {{ row.employee_name }}
+                <div class="small">{{ row.department }}</div>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>Claim</th>
+          <td mat-cell data-label="Claim" *matCellDef="let row">
+            <a class="text-link" [routerLink]="['/claims', row.id]">{{ row.title }}</a>
+            <div class="small">
+              {{ row.lines.length }} line(s) · {{ row.created_at | date: 'd MMM y' }}
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef>Total</th>
+          <td mat-cell data-label="Total" *matCellDef="let row">
+            <strong>{{ row.total | rupees }}</strong>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell data-label="Action" *matCellDef="let row">
+            <div class="buttons">
+              <button mat-flat-button type="button" (click)="decide('Approve', row)">
+                Approve
+              </button>
+              <button mat-stroked-button type="button" (click)="decide('Return', row)">
+                Return
+              </button>
+              <button class="reject" mat-button type="button" (click)="decide('Reject', row)">
+                Reject
+              </button>
+            </div>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    }
+    <app-list-state
+      [state]="store.state()"
+      [empty]="store.claims().length === 0"
+      emptyText="Nothing is waiting for you"
+      (retry)="store.load()"
+    />
+  </div>
+</main>

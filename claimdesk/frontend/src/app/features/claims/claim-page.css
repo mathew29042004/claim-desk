@@ -1,0 +1,214 @@
+.steps {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 4px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--draft);
+  font-size: 12px;
+}
+
+.steps .done {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.steps .done .dot {
+  background: var(--accent);
+  color: white;
+}
+
+.steps .now {
+  border-color: #f5b84b;
+  color: var(--ink);
+}
+
+.steps .now .dot {
+  background: #f5b84b;
+  color: var(--ink);
+}
+
+.note {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--returned-text);
+  border-radius: 10px;
+  background: var(--returned);
+  color: var(--returned-text);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: start;
+  gap: 20px;
+}
+
+.lines {
+  padding: 20px 20px 8px;
+}
+
+ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+
+.line-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.category {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 10px;
+}
+
+.file {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.missing {
+  color: var(--error);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.summary {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+}
+
+.summary p {
+  margin: 0;
+}
+
+.total {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.history {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.history ol {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* a line down the left with a dot for each step */
+.history li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 0 14px 20px;
+  border-left: 2px solid var(--border);
+  font-size: 14px;
+}
+
+.history li:last-child {
+  border-left-color: transparent;
+}
+
+.history li::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.history q {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary {
+    position: static;
+  }
+
+  .steps {
+    padding: 14px;
+  }
+
+  .steps li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: 12px;
+  }
+}

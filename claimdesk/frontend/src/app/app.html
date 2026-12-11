@@ -1,0 +1,47 @@
+@if (auth.user(); as user) {
+  <div class="shell">
+    <aside>
+      <a class="brand" routerLink="/claims">
+        <img src="favicon.svg" alt="" width="30" height="30" />
+        ClaimDesk
+      </a>
+      <nav aria-label="Main">
+        @for (link of links(); track link.path) {
+          <a
+            class="tab"
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="link.icon" /></svg>
+            <span>{{ link.label }}</span>
+          </a>
+        }
+      </nav>
+      <div class="me">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <div>
+          <strong>{{ user.name }}</strong>
+          <small>{{ user.role | titlecase }}, {{ user.department }}</small>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header>
+        <a class="brand mobile-brand" routerLink="/claims">
+          <img src="favicon.svg" alt="" width="26" height="26" />
+          ClaimDesk
+        </a>
+        <span class="hello">Hello, {{ user.name.split(' ')[0] }}</span>
+        <div class="right">
+          <app-notification-bell />
+          <button class="log-out" type="button" (click)="logout()">Log out</button>
+        </div>
+      </header>
+      <router-outlet />
+    </div>
+  </div>
+} @else {
+  <router-outlet />
+}

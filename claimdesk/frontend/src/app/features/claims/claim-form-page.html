@@ -1,0 +1,147 @@
+<main class="page">
+  <div class="page-title">
+    <div>
+      <span class="eyebrow">{{ id() ? 'Draft' : 'Expenses' }}</span>
+      <h1>{{ id() ? 'Edit claim' : 'New claim' }}</h1>
+      <p>Add each expense as a line and attach its bill: a photo, a screenshot or a PDF.</p>
+    </div>
+  </div>
+
+  @if (loadError()) {
+    <div class="panel-box form-card">
+      <p class="error-text" role="alert">{{ loadError() }}</p>
+      <a mat-button routerLink="/claims">Back to my claims</a>
+    </div>
+  } @else if (ready()) {
+    <form class="layout" [formGroup]="form" (ngSubmit)="save()">
+      <div class="left">
+        <section class="panel-box form-card">
+          <h2>What is this claim for?</h2>
+          <mat-form-field appearance="outline">
+            <mat-label>Title</mat-label>
+            <input matInput formControlName="title" />
+            <mat-error>Write 3 to 100 characters</mat-error>
+          </mat-form-field>
+        </section>
+
+        <section class="panel-box form-card" formArrayName="lines">
+          <div class="lines-title">
+            <h2>Expense lines</h2>
+            <span class="small">{{ lines.length }} of {{ maxLines }}</span>
+          </div>
+          @for (line of lines.controls; track line; let i = $index) {
+            <fieldset class="line" [formGroupName]="i">
+              <legend>
+                <span class="number">{{ i + 1 }}</span> Line {{ i + 1 }}
+              </legend>
+              <div class="fields">
+                <mat-form-field appearance="outline">
+                  <mat-label>Category</mat-label>
+                  <mat-select formControlName="category">
+                    @for (category of categories; track category) {
+                      <mat-option [value]="category">{{ policies[category].label }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Date</mat-label>
+                  <input matInput type="date" formControlName="spent_on" />
+                  <mat-error>Choose a date</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="wide">
+                  <mat-label>Description</mat-label>
+                  <input matInput formControlName="description" />
+                  <mat-error>Write 3 to 200 characters</mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Amount (₹)</mat-label>
+                  <input matInput inputmode="decimal" formControlName="amount" />
+                  <mat-error>Write an amount like 1250.50</mat-error>
+                </mat-form-field>
+              </div>
+              @if (line.errors?.['line'] && line.touched) {
+                <p class="error-text" role="alert">{{ line.errors?.['line'] }}</p>
+              }
+              @let value = values()[i];
+              <div class="bill">
+                <input
+                  #picker
+                  class="picker"
+                  type="file"
+                  [accept]="billTypes"
+                  [attr.aria-label]="'Bill for line ' + (i + 1)"
+                  (change)="chooseBill(i, picker)"
+                />
+                @if (value.bill; as bill) {
+                  <span class="bill-name">Attached: {{ bill.name }}</span>
+                  <button mat-button type="button" (click)="removeBill(i)">
+                    Remove bill {{ i + 1 }}
+                  </button>
+                } @else {
+                  @if (value.uploadedBill; as name) {
+                    <span class="bill-name">Uploaded: {{ name }}</span>
+                  }
+                  <button mat-stroked-button type="button" (click)="picker.click()">
+                    {{ value.uploadedBill ? 'Replace bill' : 'Attach bill' }}
+                  </button>
+                  <span class="small">Photo, screenshot or PDF, up to 5 MB</span>
+                }
+                @if (value.billError; as message) {
+                  <p class="error-text" role="alert">{{ message }}</p>
+                }
+              </div>
+              <div class="line-foot">
+                <span class="small">
+                  Up to {{ policies[line.controls.category.value].max / 100 | rupees }}
+                  @if (receiptNeeded(i)) {
+                    <span class="tag">Receipt needed</span>
+                  }
+                </span>
+                @if (lines.length > 1) {
+                  <button mat-button type="button" (click)="removeLine(i)">
+                    Remove line {{ i + 1 }}
+                  </button>
+                }
+              </div>
+            </fieldset>
+          }
+          @if (lines.length < maxLines) {
+            <button class="add" type="button" (click)="addLine()">
+              <span aria-hidden="true">+</span> Add line
+            </button>
+          }
+        </section>
+      </div>
+
+      <aside class="panel-box summary">
+        <h2>Summary</h2>
+        <dl>
+          <div>
+            <dt>Lines</dt>
+            <dd>{{ lines.length }}</dd>
+          </div>
+          <div>
+            <dt>Receipts needed</dt>
+            <dd>{{ receiptCount() }}</dd>
+          </div>
+          <div>
+            <dt>Bills attached</dt>
+            <dd>{{ billCount() }}</dd>
+          </div>
+        </dl>
+        <p class="total-label">Total</p>
+        <p class="total" aria-live="polite">
+          <strong data-testid="total">{{ totalText() | rupees }}</strong>
+        </p>
+        @if (needsFinance()) {
+          <p class="hint">Above ₹25,000, so finance will approve it after your manager.</p>
+        }
+        @if (serverError()) {
+          <p class="error-text" role="alert">{{ serverError() }}</p>
+        }
+        <button mat-flat-button type="submit" [disabled]="sending()">Save</button>
+        <a mat-button routerLink="/claims">Back</a>
+      </aside>
+    </form>
+  }
+</main>

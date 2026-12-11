@@ -1,0 +1,39 @@
+<button
+  mat-icon-button
+  type="button"
+  [matMenuTriggerFor]="panel"
+  [attr.aria-label]="label()"
+  (menuOpened)="store.markAllRead()"
+>
+  <span class="bell" [matBadge]="store.unreadCount()" [matBadgeHidden]="store.unreadCount() === 0">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm7-5-2-2v-5a5 5 0 0 0-4-5V4a1 1 0 0 0-2 0v1a5 5 0 0 0-4 5v5l-2 2v1h14z"
+      />
+    </svg>
+  </span>
+</button>
+<span class="hidden-text" aria-live="polite">{{ label() }}</span>
+
+<mat-menu #panel="matMenu">
+  <div class="panel">
+    <strong>Notifications</strong>
+    @if (store.state() === 'success') {
+      <ul>
+        @for (item of store.items(); track item.id) {
+          <li [class.unread]="!item.read">
+            {{ item.message }}
+            <small>{{ item.created_at | date: 'd MMM, HH:mm' }}</small>
+          </li>
+        }
+      </ul>
+    }
+    <app-list-state
+      [state]="store.state()"
+      [empty]="store.items().length === 0"
+      emptyText="No notifications"
+      (retry)="store.load()"
+    />
+  </div>
+</mat-menu>

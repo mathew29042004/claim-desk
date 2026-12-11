@@ -1,0 +1,115 @@
+<main class="page">
+  @if (claim(); as claim) {
+    <div class="page-title">
+      <div>
+        <span class="eyebrow">Claim #{{ claim.id }}</span>
+        <h1>{{ claim.title }}</h1>
+        <p>
+          {{ claim.employee_name }} · {{ claim.department }} · created
+          {{ claim.created_at | date: 'd MMM y' }}
+        </p>
+      </div>
+      <app-status-label [status]="claim.status" />
+    </div>
+
+    @if (steps().length > 0) {
+      <ol class="panel-box steps" aria-label="Progress">
+        @for (step of steps(); track step.name; let i = $index) {
+          <li [class.done]="step.done" [class.now]="step.now">
+            <span class="dot" aria-hidden="true">{{ step.done ? '✓' : i + 1 }}</span>
+            {{ step.name }}
+          </li>
+        }
+      </ol>
+    }
+
+    @if (claim.note) {
+      <p class="note" role="note">Note from the reviewer: {{ claim.note }}</p>
+    }
+
+    <div class="layout">
+      <section class="panel-box lines" aria-label="Expense lines">
+        <h2>Expense lines</h2>
+        <ul>
+          @for (line of claim.lines; track line.id) {
+            <li>
+              <div class="line-main">
+                <span class="category">{{ label(line) }}</span>
+                <strong>{{ line.description }}</strong>
+                <span class="small">{{ line.spent_on | date: 'd MMM y' }}</span>
+              </div>
+              <span class="amount">{{ line.amount | rupees }}</span>
+              <div class="receipt">
+                @if (line.receipt) {
+                  <button
+                    class="file"
+                    type="button"
+                    [attr.aria-label]="'View receipt ' + line.receipt.file_name"
+                    (click)="view(line)"
+                  >
+                    View bill · {{ line.receipt.file_name }}
+                  </button>
+                } @else if (missingReceipt(line)) {
+                  <span class="missing">Receipt needed</span>
+                } @else {
+                  <span class="small">Not needed</span>
+                }
+                @if (canChange()) {
+                  <app-receipt-upload
+                    [claimId]="claim.id"
+                    [lineId]="line.id"
+                    [hasReceipt]="!!line.receipt"
+                    [label]="'Receipt for ' + line.description"
+                    (uploaded)="uploaded($event)"
+                  />
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <aside class="panel-box summary">
+        <p class="small">Total</p>
+        <p class="total">{{ claim.total | rupees }}</p>
+        @if (claim.needs_finance) {
+          <p class="small">Above ₹25,000, finance approves too.</p>
+        }
+        @if (error()) {
+          <p class="error-text" role="alert">{{ error() }}</p>
+        }
+        @if (canChange()) {
+          <button mat-flat-button type="button" [disabled]="sending()" (click)="submit()">
+            Submit
+          </button>
+          <a mat-stroked-button [routerLink]="['/claims', claim.id, 'edit']">Edit</a>
+        }
+        <button mat-button type="button" (click)="back()">Back</button>
+
+        @if (history().length > 0) {
+          <section class="history" aria-label="History">
+            <h2>History</h2>
+            <ol>
+              @for (step of history(); track $index) {
+                <li>
+                  <strong>{{ stepText(step) }}</strong>
+                  <span class="small"
+                    >{{ step.actor_name }} · {{ step.at | date: 'd MMM, HH:mm' }}</span
+                  >
+                  @if (step.note) {
+                    <q>{{ step.note }}</q>
+                  }
+                </li>
+              }
+            </ol>
+          </section>
+        }
+      </aside>
+    </div>
+  } @else if (state() === 'error') {
+    <div class="panel-box form-card" role="alert">
+      <p>Could not load this claim.</p>
+      <a mat-button routerLink="/claims">Back to my claims</a>
+    </div>
+  }
+</main>

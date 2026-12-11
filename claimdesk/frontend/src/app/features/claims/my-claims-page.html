@@ -1,0 +1,74 @@
+<main class="page">
+  <div class="page-title">
+    <div>
+      <span class="eyebrow">Expenses</span>
+      <h1>My claims</h1>
+      <p>Your expense claims and where each one is.</p>
+    </div>
+  </div>
+
+  <div class="filters" role="group" aria-label="Status">
+    @for (filter of filters; track filter.value) {
+      <button
+        type="button"
+        class="filter"
+        [class.on]="store.status() === filter.value"
+        [attr.aria-pressed]="store.status() === filter.value"
+        (click)="store.setStatus(filter.value)"
+      >
+        {{ filter.label }}
+      </button>
+    }
+  </div>
+
+  <section class="panel-box list" aria-label="Claims">
+    @if (store.state() === 'success') {
+      <ul>
+        @for (claim of store.claims(); track claim.id) {
+          <li>
+            <a class="claim" [routerLink]="['/claims', claim.id]">
+              <span class="icon" aria-hidden="true">{{ claim.title.charAt(0) }}</span>
+              <span class="what">
+                <strong>{{ claim.title }}</strong>
+                <span class="small">
+                  {{ claim.created_at | date: 'd MMM y' }} · {{ claim.lines.length }}
+                  {{ claim.lines.length === 1 ? 'line' : 'lines' }}
+                </span>
+                @if (claim.note) {
+                  <span class="note">Note: {{ claim.note }}</span>
+                }
+              </span>
+              <app-status-label [status]="claim.status" />
+              <span class="total">{{ claim.total | rupees }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+    <app-list-state
+      [state]="store.state()"
+      [empty]="store.claims().length === 0"
+      emptyText="No claims found"
+      (retry)="store.load()"
+    />
+  </section>
+
+  <div class="pages">
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="!store.hasPrevious()"
+      (click)="store.previousPage()"
+    >
+      Previous
+    </button>
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="!store.hasNext()"
+      (click)="store.nextPage()"
+    >
+      Next
+    </button>
+  </div>
+</main>
